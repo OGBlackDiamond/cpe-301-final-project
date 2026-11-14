@@ -17,10 +17,13 @@
   arrow/.style={
     -{Stealth},
     thick
-  }
+  },
+  analog/.style={arrow, blue, thick},
+  digital/.style={arrow, orange, dashed},
+  power/.style={arrow, red, thick}
 }
 
-\title{CPE 301 Final Project Part:2}
+\title{CPE 301 Final Project Part: 2}
 \author{Caden Feller}
 \date{\today}
 \begin{document}
@@ -64,13 +67,30 @@ The game state will influence what is happening with the output devices, the 16x
     \node[block, above=0.5 of controller] (power) {Power Source};
 
     % Connections
-    \draw[arrow, green, dashed] (potentiometer) -- (controller);
-    \draw[arrow, orange, dashed] (buttons) -- (controller);
+    \draw[analog] (potentiometer) -- (controller);
+    \draw[digital, dashed] (buttons) -- (controller);
 
-    \draw[arrow, orange] (controller) -- (screen);
-    \draw[arrow, green] (controller) -- (buzzer);
+    \draw[digital] (controller) -- (screen);
+    \draw[analog] (controller) -- (buzzer);
 
-    \draw[arrow, red, very thick] (power) -- (controller);
+    \draw[power] (power) -- (controller);
+
+
+    % Legend, positioned below the potentiometers
+    \node[below=1cm and 4cm of potentiometer, anchor=west] (legend) {Legend:};
+
+    \draw[analog]
+    ([yshift=-0.5cm]legend.west) -- ++(1cm,0)
+    node[right, text=black] {Analog signal};
+
+    \draw[digital]
+    ([yshift=-1cm]legend.west) -- ++(1cm,0)
+    node[right, text=black] {Digital signal};
+
+    \draw[power]
+    ([yshift=-1.5cm]legend.west) -- ++(1cm,0)
+    node[right, text=black] {Power};
+
 
   \end{tikzpicture}
   \caption{System Block Diagram}
