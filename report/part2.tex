@@ -4,6 +4,7 @@
 
 
 \usepackage{tikz}
+\usepackage{float}
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric}
 
 \tikzset{
@@ -76,20 +77,20 @@ The game state will influence what is happening with the output devices, the 16x
     \draw[power] (power) -- (controller);
 
 
-    % Legend, positioned below the potentiometers
-    \node[below=1cm and 4cm of potentiometer, anchor=west] (legend) {Legend:};
+    % Vertical legend to the right of the diagram
+    \node[right=0.4cm of buzzer, anchor=west] (legend) {Legend:};
 
     \draw[analog]
-    ([yshift=-0.5cm]legend.west) -- ++(1cm,0)
-    node[right, text=black] {Analog signal};
+    ([yshift=-0.4cm]legend.west) -- ++(0.6cm,0)
+    node[right, text=black, font=\small] {Analog};
 
     \draw[digital]
-    ([yshift=-1cm]legend.west) -- ++(1cm,0)
-    node[right, text=black] {Digital signal};
+    ([yshift=-0.8cm]legend.west) -- ++(0.6cm,0)
+    node[right, text=black, font=\small] {Digital};
 
     \draw[power]
-    ([yshift=-1.5cm]legend.west) -- ++(1cm,0)
-    node[right, text=black] {Power};
+    ([yshift=-1.2cm]legend.west) -- ++(0.6cm,0)
+    node[right, text=black, font=\small] {Power};
 
 
   \end{tikzpicture}
@@ -99,7 +100,85 @@ The game state will influence what is happening with the output devices, the 16x
 
 
 \section{Expected System Behavior}
+
+When the system is turned \textbf{On}, it will power on the display and play a tune, and wait for the user to press a start button. When the game is started, a timer will start that plays the Tetris theme, and the screen will start drawing the Tetris UI. It will start reading the sensor data from the input deck and make adjustments to the internal game state, and display that on the outputs.
+
+When the system is off, the inputs will not be read, and the displays will not be active.
+
+Changes from the environment generally refer to the player's inputs. They change the game state in accordance to how the player plays.
+
 \subsection{Module Design}
+
+Each module will be split into it's own breadboard/PCB to make it easily modular.
+\vspace{1em}
+
+\noindent\textbf{Hardware Modules:}
+\begin{enumerate}
+    \item \textbf{Input Deck} - The input deck consists of a breadboard with potentiometers and buttons that allow for easy gameplay.
+    \item \textbf{Display Module} - The display module is responsible for giving the user audio and visual feedback with the 16x16 LED matrix, and (a) buzzer(s).
+    \item \textbf{Controller} - The controller, in this case, is the Arduino Mega, which handles all game logic and I/O to the other modules.
+\end{enumerate}
+
+\noindent\textbf{Software Modules:}
+\begin{enumerate}
+    \item \textbf{Gameplay} - Handles all changes to the game state, and has usable ways to transfer it's information to the board.
+    \item \textbf{Display Driver} - The display driver handles writing game information from the gameplay module.
+    \item \textbf{I/O} - This will read all input from the various I/O devices and process them into usable input for the gameplay module.
+    \item \textbf{Sound} - This will handle playing the Tetris theme, and playing sound effects on-command, as recommended by the gameplay module.
+\end{enumerate}
+
 \subsection{Control Logic}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.8cm,
+    state/.style={draw, rectangle, rounded corners, align=center,
+                  minimum width=5cm, minimum height=0.9cm, font=\small}
+  ]
+    \node[state] (off) {\textbf{Off}\\Display and inputs inactive};
+    \node[state, below=of off] (startup)
+      {\textbf{Startup}\\Initialize display; play startup tune};
+    \node[state, below=of startup] (waiting)
+      {\textbf{Waiting}\\Display ready screen; wait for start};
+    \node[state, below=of waiting] (playing)
+      {\textbf{Playing}\\Read inputs; update game, display, and music};
+    \node[state, below=of playing] (gameover)
+      {\textbf{Game Over}\\Stop gameplay; show final score};
+    \node[state, left=1.5cm of waiting, minimum width=3cm] (error)
+      {\textbf{Error}\\Stop gameplay;\\display fault};
+
+    \draw[arrow] (off) -- node[right, font=\small] {Power on} (startup);
+    \draw[arrow] (startup) -- node[right, font=\small] {Initialization complete} (waiting);
+    \draw[arrow] (waiting) -- node[right, font=\small] {Start pressed} (playing);
+    \draw[arrow] (playing) -- node[right, font=\small] {No room for a new piece} (gameover);
+    \draw[arrow] (gameover.west) -- ++(-1.5,0)
+      |- node[pos=0.25, left, font=\small, align=center] {Start pressed;\\reset game} (playing.west);
+    \draw[arrow] (playing.10) to[out=35, in=-35, looseness=5]
+      node[right, font=\small, align=left] {Game\\continues} (playing.-10);
+    \draw[arrow] (waiting.west) -- node[above, font=\small] {Sensor fault} (error.east);
+    \draw[arrow] (playing.west) -| node[pos=0.25, above, font=\small] {Sensor fault} (error.south);
+    \draw[arrow] (error.north) |- node[pos=0.25, left, font=\small, align=center]
+      {Fault cleared;\\power cycle} (startup.west);
+  \end{tikzpicture}
+  \caption{Planned system control flow}
+  \label{fig:control-flow}
+\end{figure}
+
+\section{Environmental \& Energy Impact}
+
+\begin{itemize}
+    \item \textbf{Energy Efficiency}: Modern gaming devices are incredibly power hungry, which is a far cry from the original gameboy where Tetris was initially released. Unfortunately, such efficient devices are no longer made. This embedded system will allow individuals to enjoy gaming without a weight on their conscious because of power consumption. 
+    \item \textbf{Design Safety}: The implementation of the device will not require any nonstandard electrical practices.
+    \item \textbf{Affordability}: The parts required to run the device cost far less than the gameboy's original launch price in 1989.
+    \item \textbf{Sustainability}: Because of the (primitive) implementation, all parts of the device are incredibly modular, allowing for easy replacement of broken parts, which minimizes e-waste.
+    \item \textbf{Accessibility}: With the joystick input option, a disabled or physically impaired user could still play the game effectively, only needing to manipulate one point of contact. 
+\end{itemize}
+
+\section{Assumptions \& Constraints}
+\begin{itemize}
+    \item Deadline: End of semester
+    \item Limited kit parts
+\end{itemize}
 
 \end{document}
