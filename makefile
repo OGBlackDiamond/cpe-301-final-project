@@ -1,5 +1,5 @@
 FQBN ?= arduino:avr:mega
-SKETCH ?= ./project
+SKETCH ?= ./tetris
 PORT ?= /dev/ttyACM0
 BUILD_DIR ?= $(SKETCH)/build
 

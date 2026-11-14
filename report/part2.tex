@@ -1,0 +1,85 @@
+\documentclass[12pt, letterpaper]{article}
+
+\usepackage[legalpaper, margin=1in]{geometry}
+
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+\tikzset{
+  block/.style={
+    draw,
+    rectangle,
+    minimum width=3cm,
+    minimum height=1cm,
+    align=center
+  },
+  arrow/.style={
+    -{Stealth},
+    thick
+  }
+}
+
+\title{CPE 301 Final Project Part:2}
+\author{Caden Feller}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section{Project Motivation}
+
+Tetris will make use of a 16x16 monochrome display. The game will use a 10x16 segment of the display to show the game, and use the rest of the screen space to display the held piece, the score and the high score if it fits.
+
+User input will be handled one of two ways:
+
+\begin{enumerate}
+    \item A potentiometer to rotate the pieces, and a button to hard-drop the pieces and to "hold" a piece.
+    \item A joystick, which is internally two potentiometers and a button, which can be easily adapted to complete the same tasks.
+\end{enumerate}
+
+The information the system reacts to is mainly the internal state of the game, given user input. The system also reacts to time passing to play the Tetris theme at the correct tempo without blocking the rest of the program.
+
+
+\section{Proposed System Overview}
+
+The system will take game-input from the user via it's sensors as described above. One potentiometer can be used to adjust the rotation of a piece, another potentiometer to move it left and right in the board. Angle ranges from the potentiometers will directly translate into piece positions, which is reliable because potentiometers record their position absolutely. The microcontroller will read the angles of the potentiometers and change the game state accordingly. 
+
+The game state will influence what is happening with the output devices, the 16x16 display and the buzzer(s). The current state of the board, some kind of score, the next upcoming piece, and the currently held piece, will all be displayed on the LED display. It will be updated frequently to make a smooth gameplay experience. The display is actually four daisy-chained 8x8 LED displays in a 4x4 configuration. Writing to them is as simple as sending a board state and a clock pulse, each clock pulse moves the board state from one 8x8, to the next one in the chain. The entire 16x16 display can be written all at once in this way, by loading all 4 displays in the chain in order, then activating their displays. The buzzer output will make use of timers to produce a frequency. The buzzers will play the Tetris theme in the background of gameplay, and also play specific tones as sound effects for the game.
+
+\subsection{System Block Diagram}
+
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[node distance=1.5cm]
+    % Components
+    \node[block] (controller) {Microcontroller};
+
+    \node[block, below left=-0.25cm and 1.5cm of controller] (potentiometer) {Potentiometers};
+    \node[block, above=0.5cm of potentiometer] (buttons) {Buttons};
+
+    \node[block, below right=-0.25cm and 1.5cm of controller] (screen) {Screen};
+    \node[block, above=0.5 of screen] (buzzer) {Buzzer};
+
+    \node[block, above=0.5 of controller] (power) {Power Source};
+
+    % Connections
+    \draw[arrow, green, dashed] (potentiometer) -- (controller);
+    \draw[arrow, orange, dashed] (buttons) -- (controller);
+
+    \draw[arrow, orange] (controller) -- (screen);
+    \draw[arrow, green] (controller) -- (buzzer);
+
+    \draw[arrow, red, very thick] (power) -- (controller);
+
+  \end{tikzpicture}
+  \caption{System Block Diagram}
+  \label{fig:system-block}
+\end{figure}
+
+
+\section{Expected System Behavior}
+\subsection{Module Design}
+\subsection{Control Logic}
+
+\end{document}

@@ -1,4 +1,4 @@
-# arduino-cli-project
+# CPE-301 Final Project: Tetris
 A simple template that contains a framework for a project that uses the arduino-cli
 
 ## How to use this template
