@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Arduino.h"
+#include <stdint.h>
 
 // The ATmega2560 exposes ports A-G, H, J, K and L (there is no port I).
 // The values are only used to index the register table in gpio.cpp.
