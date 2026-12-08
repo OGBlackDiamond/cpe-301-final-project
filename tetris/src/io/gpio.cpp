@@ -1,11 +1,8 @@
 #include "gpio.h"
 
-#include <avr/pgmspace.h>
-
 namespace {
 
-// bit mask for bit n (same idea as avr-libc's _BV, kept local so this file
-// does not depend on any Arduino headers)
+// bit mask for bit n
 constexpr uint8_t bitMask(uint8_t n) {
     return (uint8_t) (1u << n);
 }
@@ -36,7 +33,7 @@ const PortRegisters ports[] = {
 constexpr uint8_t PIN_COUNT = 70;
 
 // Arduino pin number -> port and bit, matching the Mega core's pin mapping.
-const Pin pinMap[PIN_COUNT] PROGMEM = {
+const Pin pinMap[PIN_COUNT] = {
     { Register::E, bitMask(0) }, // 0  USART0_RX
     { Register::E, bitMask(1) }, // 1  USART0_TX
     { Register::E, bitMask(4) }, // 2
@@ -118,10 +115,7 @@ Pin pin(uint8_t number) {
         number = 0;
     }
 
-    Pin result;
-    memcpy_P(&result, &pinMap[number], sizeof(Pin));
-
-    return result;
+    return pinMap[number];
 }
 
 void pinMode(Pin pin, bool isOutput) {
