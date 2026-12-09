@@ -148,3 +148,8 @@ void digitalWrite(Pin pin, bool isHigh) {
         *port &= ~pin.mask;
     }
 }
+
+void digitalToggle(Pin pin) {
+
+    *ports[(uint8_t) pin.reg].port ^= pin.mask;
+}

@@ -22,3 +22,5 @@ void pinMode(Pin pin, bool isOutput=true);
 bool digitalRead(Pin pin);
 
 void digitalWrite(Pin pin, bool isHigh=false);
+
+void digitalToggle(Pin pin);
