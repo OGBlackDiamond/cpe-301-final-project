@@ -1,4 +1,5 @@
 #include "display_driver.h"
+#include "../io/gpio.h"
 
 const uint8_t digits[10][3] = {
         {0b00011111, 0b00010001, 0b00011111}, {0b00000000, 0b00000000, 0b00011111},
@@ -22,11 +23,11 @@ DisplayDriver::DisplayDriver(uint8_t resolutionX, uint8_t resolutionY) {
     }
 
     // Set all pins to output mode
-    pinMode(data, OUTPUT);
-    pinMode(cs, OUTPUT);
-    pinMode(clock, OUTPUT);
+    pinMode(pin(data), true);
+    pinMode(pin(cs), true);
+    pinMode(pin(clock), true);
 
-    digitalWrite(cs, LOW);
+    digitalWrite(pin(cs), false);
 
     // Shut down
     sendData(0x0C, 0x00);
@@ -46,18 +47,21 @@ DisplayDriver::DisplayDriver(uint8_t resolutionX, uint8_t resolutionY) {
 }
 
 void DisplayDriver::sendData(uint8_t address, uint8_t din) {
-    digitalWrite(clock, LOW);
-    digitalWrite(cs, LOW);
-    shiftOut(data, clock, MSBFIRST, address);
-    shiftOut(data, clock, MSBFIRST, din);
-    digitalWrite(cs, HIGH);
+    digitalWrite(pin(clock), false);
+    digitalWrite(pin(cs), false);
+    // Each chained MAX7219 needs its own address/data pair before CS rises.
+    for (int i = 0; i < (resX / 8) * (resY / 8); ++i) {
+        shiftByte(pin(data), pin(clock), address);
+        shiftByte(pin(data), pin(clock), din);
+    }
+    digitalWrite(pin(cs), true);
 }
 
 // sends data, but doesn't interact with the CS pin
 // this should be used for daisy-chaining
 void DisplayDriver::sendDataLow(uint8_t address, uint8_t din) {
-    shiftOut(data, clock, MSBFIRST, address);
-    shiftOut(data, clock, MSBFIRST, din);
+    shiftByte(pin(data), pin(clock), address);
+    shiftByte(pin(data), pin(clock), din);
 }
 
 // clears all displays
@@ -105,16 +109,16 @@ void DisplayDriver::renderDisplay() {
             if (j >= resX / 2) {
                 segSwitch = 1;
             }
-            bytes[0 + segSwitch][7 - (j - (8 * segSwitch))] = buffer[j][i];
-            bytes[2 + segSwitch][7 - (j - (8 * segSwitch))] = buffer[j][i + 8];
+            bytes[1 - segSwitch][7 - (j - (8 * segSwitch))] = buffer[j][i];
+            bytes[3 - segSwitch][7 - (j - (8 * segSwitch))] = buffer[j][i + 8];
         }
 
-        digitalWrite(cs, LOW);
+        digitalWrite(pin(cs), false);
         // sends all buffer data to all displays through the daisy chain at once
         for (bool *byte : bytes) {
             sendDataLow(i + 1, boolsToByte(byte));
         }
-        digitalWrite(cs, HIGH);
+        digitalWrite(pin(cs), true);
 
         // memory safety :)
 

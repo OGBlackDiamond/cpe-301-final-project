@@ -153,3 +153,11 @@ void digitalToggle(Pin pin) {
 
     *ports[(uint8_t) pin.reg].port ^= pin.mask;
 }
+
+void shiftByte(Pin data, Pin clock, uint8_t value) {
+    for (int bit = 7; bit >= 0; --bit) {
+        digitalWrite(data, (value & (1u << bit)) != 0);
+        digitalWrite(clock, true);
+        digitalWrite(clock, false);
+    }
+}

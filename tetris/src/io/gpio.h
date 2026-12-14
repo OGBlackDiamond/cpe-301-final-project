@@ -24,3 +24,6 @@ bool digitalRead(Pin pin);
 void digitalWrite(Pin pin, bool isHigh=false);
 
 void digitalToggle(Pin pin);
+
+// Shift one byte out most-significant bit first.
+void shiftByte(Pin data, Pin clock, uint8_t value);

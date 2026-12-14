@@ -2,14 +2,16 @@
 
 #include "Arduino.h"
 
+#define uint8_t unsigned char
+
 /*
 
 The 16x16 dot matrix is split into 4 8x8 matricies that are daisy chained together
 
 This is their order
 
-[4][2]
-[3][1]
+[2][4]
+[1][3]
 
 */
 
