@@ -7,7 +7,7 @@ This is an implementation of Tetris on the Arduino for my embedded systems final
 
 P.S. The space in the bottom left is a score counter, it's a binary counter.
 
-[![Watch the video](https://img.youtube.com/vi/T2-nXWPwrmM/hqdefault.jpg)](https://youtu.be/c2U7YbXsycE)
+[![Watch the video](https://img.youtube.com/vi/T2-nXWPwrmM/hqdefault.jpg)](https://www.youtube.com/watch?v=NeOcWZmVUV0)
 
 ## Pin Assignments
 
