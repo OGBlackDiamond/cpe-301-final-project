@@ -7,6 +7,22 @@ This is an implementation of Tetris on the Arduino for my embedded systems final
 
 [![Watch the video](https://img.youtube.com/vi/T2-nXWPwrmM/hqdefault.jpg)](https://www.youtube.com/shorts/T2-nXWPwrmM)
 
+## Pin Assignments
+
+| Peripheral | Signal | Arduino Pin | Notes |
+|---|---|---|---|
+| Potentiometer | Wiper | A0 (54) | Analog input, 10-bit ADC |
+| Button (rotate) | Switch | 2 | Internal pull-up, active low, INT4 |
+| Button (hold) | Switch | 3 | Internal pull-up, active low, INT5 |
+| Button (hard drop) | Switch | 18 | Internal pull-up, active low, INT3 |
+| 16x16 LED matrix | DIN | 48 | Data into the first MAX7219 |
+| 16x16 LED matrix | CLK | 44 | Shift clock |
+| 16x16 LED matrix | CS / LOAD | 46 | Latches a frame into the chain |
+| Music buzzer | Tone | 11 | Driven by Timer1 |
+| Sound effect buzzer | Tone | 12 | Driven by Timer3 |
+| Serial (debug) | TX / RX | 1 / 0 | USB serial monitor at 9600 baud |
+| Power | 5V / GND | 5V / GND | From the Mega's rails to the breadboards |
+
 ## Dependencies
 * `arduino-cli`
 

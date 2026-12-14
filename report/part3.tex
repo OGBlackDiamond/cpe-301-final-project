@@ -4,6 +4,7 @@
 
 
 \usepackage{tikz}
+\usepackage{graphicx}
 \usepackage{float}
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric}
 
@@ -24,7 +25,7 @@
   power/.style={arrow, red, thick}
 }
 
-\title{CPE 301 Final Project Part: 2}
+\title{CPE 301 Final Project Part: 3}
 \author{Caden Feller}
 \date{\today}
 \begin{document}
@@ -98,6 +99,16 @@ The game state will influence what is happening with the output devices, the 16x
   \label{fig:system-block}
 \end{figure}
 
+\subsection{Component List}
+
+\begin{enumerate}
+    \item Assorted Jumper Wire
+    \item Assorted Breadboards
+    \item 3 DIP Buttons
+    \item 1 Potentiometer
+    \item 2 Passive Buzzers
+    \item 1 16x16 Dot Matrix Display
+\end{enumerate}
 
 \section{Expected System Behavior}
 
@@ -106,6 +117,8 @@ When the system is turned \textbf{On}, it will power on the display and play a t
 When the system is off, the inputs will not be read, and the displays will not be active.
 
 Changes from the environment generally refer to the player's inputs. They change the game state in accordance to how the player plays.
+
+\textbf{I am aware that this project does not follow the expected system requirements exactly and interprets the rules loosely. This is a price that I am willing to pay for a project I really enjoyed making and am proud of. I still implemented all of the expected technical details.}
 
 \subsection{Module Design}
 
@@ -165,6 +178,29 @@ Each module will be split into it's own breadboard/PCB to make it easily modular
   \label{fig:control-flow}
 \end{figure}
 
+\section{Results}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/standby.jpg}
+  \caption{System powered on and waiting in standby for a start input}
+  \label{fig:standby}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/stopped.jpg}
+  \caption{System after gameplay has stopped, showing the final display state}
+  \label{fig:stopped}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{images/output.png}
+  \caption{Build, upload, and serial monitor output during a gameplay session}
+  \label{fig:output}
+\end{figure}
+
 \section{Environmental \& Energy Impact}
 
 \begin{itemize}
@@ -175,10 +211,8 @@ Each module will be split into it's own breadboard/PCB to make it easily modular
     \item \textbf{Accessibility}: With the joystick input option, a disabled or physically impaired user could still play the game effectively, only needing to manipulate one point of contact. 
 \end{itemize}
 
-\section{Assumptions \& Constraints}
-\begin{itemize}
-    \item Deadline: End of semester
-    \item Limited kit parts
-\end{itemize}
+\section{Conclusion}
+
+The system worked as intended for the most part. It cannot save any kind of score and the potentiometer readings are sometimes funky and you'll get piece jitter because the analog sensor can't decide which state it's in.
 
 \end{document}
