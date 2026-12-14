@@ -5,6 +5,8 @@
 ## About
 This is an implementation of Tetris on the Arduino for my embedded systems final project. It does not use any libraries, including `Arduino.h`. The hardware interfaces were written to adapt a version of Tetris I made several years ago, see [Tetris](https://github.com/OGBlackDiamond/Tetris). Several improvements were also made. For more details, see the report.
 
+P.S. The space in the bottom left is a score counter, it's a binary counter.
+
 [![Watch the video](https://img.youtube.com/vi/T2-nXWPwrmM/hqdefault.jpg)](https://www.youtube.com/shorts/T2-nXWPwrmM)
 
 ## Pin Assignments
