@@ -1,0 +1,184 @@
+\documentclass[12pt, letterpaper]{article}
+
+\usepackage[legalpaper, margin=1in]{geometry}
+
+
+\usepackage{tikz}
+\usepackage{float}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+\tikzset{
+  block/.style={
+    draw,
+    rectangle,
+    minimum width=3cm,
+    minimum height=1cm,
+    align=center
+  },
+  arrow/.style={
+    -{Stealth},
+    thick
+  },
+  analog/.style={arrow, blue, thick},
+  digital/.style={arrow, orange, dashed},
+  power/.style={arrow, red, thick}
+}
+
+\title{CPE 301 Final Project Part: 2}
+\author{Caden Feller}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section{Project Motivation}
+
+Tetris will make use of a 16x16 monochrome display. The game will use a 10x16 segment of the display to show the game, and use the rest of the screen space to display the held piece, the score and the high score if it fits.
+
+User input will be handled one of two ways:
+
+\begin{enumerate}
+    \item A potentiometer to rotate the pieces, and a button to hard-drop the pieces and to "hold" a piece.
+    \item A joystick, which is internally two potentiometers and a button, which can be easily adapted to complete the same tasks.
+\end{enumerate}
+
+The information the system reacts to is mainly the internal state of the game, given user input. The system also reacts to time passing to play the Tetris theme at the correct tempo without blocking the rest of the program.
+
+
+\section{Proposed System Overview}
+
+The system will take game-input from the user via it's sensors as described above. One potentiometer can be used to adjust the rotation of a piece, another potentiometer to move it left and right in the board. Angle ranges from the potentiometers will directly translate into piece positions, which is reliable because potentiometers record their position absolutely. The microcontroller will read the angles of the potentiometers and change the game state accordingly. 
+
+The game state will influence what is happening with the output devices, the 16x16 display and the buzzer(s). The current state of the board, some kind of score, the next upcoming piece, and the currently held piece, will all be displayed on the LED display. It will be updated frequently to make a smooth gameplay experience. The display is actually four daisy-chained 8x8 LED displays in a 4x4 configuration. Writing to them is as simple as sending a board state and a clock pulse, each clock pulse moves the board state from one 8x8, to the next one in the chain. The entire 16x16 display can be written all at once in this way, by loading all 4 displays in the chain in order, then activating their displays. The buzzer output will make use of timers to produce a frequency. The buzzers will play the Tetris theme in the background of gameplay, and also play specific tones as sound effects for the game.
+
+\subsection{System Block Diagram}
+
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[node distance=1.5cm]
+    % Components
+    \node[block] (controller) {Microcontroller};
+
+    \node[block, below left=-0.25cm and 1.5cm of controller] (potentiometer) {Potentiometers};
+    \node[block, above=0.5cm of potentiometer] (buttons) {Buttons};
+
+    \node[block, below right=-0.25cm and 1.5cm of controller] (screen) {Screen};
+    \node[block, above=0.5 of screen] (buzzer) {Buzzer};
+
+    \node[block, above=0.5 of controller] (power) {Power Source};
+
+    % Connections
+    \draw[analog] (potentiometer) -- (controller);
+    \draw[digital, dashed] (buttons) -- (controller);
+
+    \draw[digital] (controller) -- (screen);
+    \draw[analog] (controller) -- (buzzer);
+
+    \draw[power] (power) -- (controller);
+
+
+    % Vertical legend to the right of the diagram
+    \node[right=0.4cm of buzzer, anchor=west] (legend) {Legend:};
+
+    \draw[analog]
+    ([yshift=-0.4cm]legend.west) -- ++(0.6cm,0)
+    node[right, text=black, font=\small] {Analog};
+
+    \draw[digital]
+    ([yshift=-0.8cm]legend.west) -- ++(0.6cm,0)
+    node[right, text=black, font=\small] {Digital};
+
+    \draw[power]
+    ([yshift=-1.2cm]legend.west) -- ++(0.6cm,0)
+    node[right, text=black, font=\small] {Power};
+
+
+  \end{tikzpicture}
+  \caption{System Block Diagram}
+  \label{fig:system-block}
+\end{figure}
+
+
+\section{Expected System Behavior}
+
+When the system is turned \textbf{On}, it will power on the display and play a tune, and wait for the user to press a start button. When the game is started, a timer will start that plays the Tetris theme, and the screen will start drawing the Tetris UI. It will start reading the sensor data from the input deck and make adjustments to the internal game state, and display that on the outputs.
+
+When the system is off, the inputs will not be read, and the displays will not be active.
+
+Changes from the environment generally refer to the player's inputs. They change the game state in accordance to how the player plays.
+
+\subsection{Module Design}
+
+Each module will be split into it's own breadboard/PCB to make it easily modular.
+\vspace{1em}
+
+\noindent\textbf{Hardware Modules:}
+\begin{enumerate}
+    \item \textbf{Input Deck} - The input deck consists of a breadboard with potentiometers and buttons that allow for easy gameplay.
+    \item \textbf{Display Module} - The display module is responsible for giving the user audio and visual feedback with the 16x16 LED matrix, and (a) buzzer(s).
+    \item \textbf{Controller} - The controller, in this case, is the Arduino Mega, which handles all game logic and I/O to the other modules.
+\end{enumerate}
+
+\noindent\textbf{Software Modules:}
+\begin{enumerate}
+    \item \textbf{Gameplay} - Handles all changes to the game state, and has usable ways to transfer it's information to the board.
+    \item \textbf{Display Driver} - The display driver handles writing game information from the gameplay module.
+    \item \textbf{I/O} - This will read all input from the various I/O devices and process them into usable input for the gameplay module.
+    \item \textbf{Sound} - This will handle playing the Tetris theme, and playing sound effects on-command, as recommended by the gameplay module.
+\end{enumerate}
+
+\subsection{Control Logic}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.8cm,
+    state/.style={draw, rectangle, rounded corners, align=center,
+                  minimum width=5cm, minimum height=0.9cm, font=\small}
+  ]
+    \node[state] (off) {\textbf{Off}\\Display and inputs inactive};
+    \node[state, below=of off] (startup)
+      {\textbf{Startup}\\Initialize display; play startup tune};
+    \node[state, below=of startup] (waiting)
+      {\textbf{Waiting}\\Display ready screen; wait for start};
+    \node[state, below=of waiting] (playing)
+      {\textbf{Playing}\\Read inputs; update game, display, and music};
+    \node[state, below=of playing] (gameover)
+      {\textbf{Game Over}\\Stop gameplay; show final score};
+    \node[state, left=1.5cm of waiting, minimum width=3cm] (error)
+      {\textbf{Error}\\Stop gameplay;\\display fault};
+
+    \draw[arrow] (off) -- node[right, font=\small] {Power on} (startup);
+    \draw[arrow] (startup) -- node[right, font=\small] {Initialization complete} (waiting);
+    \draw[arrow] (waiting) -- node[right, font=\small] {Start pressed} (playing);
+    \draw[arrow] (playing) -- node[right, font=\small] {No room for a new piece} (gameover);
+    \draw[arrow] (gameover.west) -- ++(-1.5,0)
+      |- node[pos=0.25, left, font=\small, align=center] {Start pressed;\\reset game} (playing.west);
+    \draw[arrow] (playing.10) to[out=35, in=-35, looseness=5]
+      node[right, font=\small, align=left] {Game\\continues} (playing.-10);
+    \draw[arrow] (waiting.west) -- node[above, font=\small] {Sensor fault} (error.east);
+    \draw[arrow] (playing.west) -| node[pos=0.25, above, font=\small] {Sensor fault} (error.south);
+    \draw[arrow] (error.north) |- node[pos=0.25, left, font=\small, align=center]
+      {Fault cleared;\\power cycle} (startup.west);
+  \end{tikzpicture}
+  \caption{Planned system control flow}
+  \label{fig:control-flow}
+\end{figure}
+
+\section{Environmental \& Energy Impact}
+
+\begin{itemize}
+    \item \textbf{Energy Efficiency}: Modern gaming devices are incredibly power hungry, which is a far cry from the original gameboy where Tetris was initially released. Unfortunately, such efficient devices are no longer made. This embedded system will allow individuals to enjoy gaming without a weight on their conscious because of power consumption. 
+    \item \textbf{Design Safety}: The implementation of the device will not require any nonstandard electrical practices.
+    \item \textbf{Affordability}: The parts required to run the device cost far less than the gameboy's original launch price in 1989.
+    \item \textbf{Sustainability}: Because of the (primitive) implementation, all parts of the device are incredibly modular, allowing for easy replacement of broken parts, which minimizes e-waste.
+    \item \textbf{Accessibility}: With the joystick input option, a disabled or physically impaired user could still play the game effectively, only needing to manipulate one point of contact. 
+\end{itemize}
+
+\section{Assumptions \& Constraints}
+\begin{itemize}
+    \item Deadline: End of semester
+    \item Limited kit parts
+\end{itemize}
+
+\end{document}
